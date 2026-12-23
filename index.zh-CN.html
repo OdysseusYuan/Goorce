@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Goorce — AI 创作作品展示</title>
+  <meta name="color-scheme" content="light dark">
+  <script>(function () {
+      if (!window.matchMedia) return;
+      var root = document.documentElement;
+      var scheme = window.matchMedia('(prefers-color-scheme: dark)');
+      function syncTheme() { root.dataset.systemTheme = scheme.matches ? 'dark' : 'light'; }
+      syncTheme();
+      if (scheme.addEventListener) scheme.addEventListener('change', syncTheme);
+      else if (scheme.addListener) scheme.addListener(syncTheme);
+      window.addEventListener('pageshow', syncTheme);
+      window.addEventListener('focus', syncTheme);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) syncTheme(); });
+    })();</script>
+  <style>
+    /* System-aware color themes */
+    :root {
+      color-scheme: light;
+      --page: #faf9fc;
+      --inset: #f3f1f7;
+      --card: #ffffff;
+      --nav: #eee9fa;
+      --chip: #f0eef4;
+      --active: #eee5fa;
+      --divider: #ded9e8;
+      --border: #ded9e8;
+      --scroll: #a99bbd;
+      --accent: #7652bc;
+      --muted: #625e70;
+      --link: #6842b2;
+      --text: #242132;
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root:not([data-system-theme]) {
+        color-scheme: dark;
+        --page: #101018;
+        --inset: #11111a;
+        --card: #1b1a26;
+        --nav: #242136;
+        --chip: #292832;
+        --active: #302442;
+        --divider: #363344;
+        --border: #383449;
+        --scroll: #625571;
+        --accent: #9a7ce8;
+        --muted: #a6a4b7;
+        --link: #b9a5ff;
+        --text: #eaeaf2;
+      }
+    }
+
+    :root[data-system-theme="dark"] {
+      color-scheme: dark;
+      --page: #101018;
+      --inset: #11111a;
+      --card: #1b1a26;
+      --nav: #242136;
+      --chip: #292832;
+      --active: #302442;
+      --divider: #363344;
+      --border: #383449;
+      --scroll: #625571;
+      --accent: #9a7ce8;
+      --muted: #a6a4b7;
+      --link: #b9a5ff;
+      --text: #eaeaf2;
+    }
+
+    :root[data-system-theme="light"] {
+      color-scheme: light;
+      --page: #faf9fc;
+      --inset: #f3f1f7;
+      --card: #ffffff;
+      --nav: #eee9fa;
+      --chip: #f0eef4;
+      --active: #eee5fa;
+      --divider: #ded9e8;
+      --border: #ded9e8;
+      --scroll: #a99bbd;
+      --accent: #7652bc;
+      --muted: #625e70;
+      --link: #6842b2;
+      --text: #242132;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font: 15px/1.65 system-ui, sans-serif
+    }
+
+    main {
+      max-width: 1240px;
+      margin: auto;
+      padding: 32px 24px 64px
+    }
+
+    a {
+      color: var(--link)
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.2
+    }
+
+    h2 {
+      margin: 42px 0 18px;
+      border-top: 1px solid var(--divider);
+      padding-top: 20px
+    }
+
+    h3 {
+      font-size: 16px;
+      margin: 0 0 12px
+    }
+
+    h4 {
+      margin: 14px 0 6px
+    }
+
+    small {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 0;
+      border: 0
+    }
+
+    nav a {
+      padding: 4px 10px;
+      line-height: 20px;
+      background: var(--nav);
+      border-radius: 8px;
+      text-decoration: none
+    }
+
+    nav+section>h2 {
+      margin-top: 16px;
+      border-top: 0;
+      padding-top: 0
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px
+    }
+
+    .card {
+      min-width: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px
+    }
+
+    .media {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0
+    }
+
+    .media img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      border-radius: 8px
+    }
+
+    .media 
+/* Full-pill audio launcher and native player. */
+.media-audio-shell{display:block;width:100%;min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:9999px;background:var(--inset)}
+.audio-launch{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 20px;border:0;border-radius:9999px;background:var(--inset);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.audio-launch:hover{filter:brightness(.97)}
+.audio-launch-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
+.audio-launch-text{font-size:14px}
+.media-audio-shell audio{display:block;width:100%;min-width:0;height:56px;border:0;border-radius:9999px;background:var(--inset)}
+video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: contain;
+      border-radius: 8px
+    }
+
+    .media a {
+      width: 100%
+    }
+
+    audio {
+      width: 100%;
+      min-width: 0
+    }
+
+
+
+
+    video {
+      width: 100%
+    }
+
+    .prompt {
+      margin-top: 12px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+      font-size: 13px;
+      line-height: 20px;
+      padding: 10px;
+      background: var(--inset);
+      border-radius: 6px
+    }
+
+    .lyrics {
+      max-height: 140px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--inset);
+      padding: 10px;
+      border-radius: 6px;
+      font: 13px/20px system-ui, sans-serif
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%
+    }
+
+    td,
+    th {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left
+    }
+
+    blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 14px;
+      margin-left: 0;
+      color: var(--link)
+    }
+
+    @media(max-width:850px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+    }
+
+    @media(max-width:540px) {
+      main {
+        padding: 18px 12px
+      }
+
+      .grid {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    main>p:has(img) {
+      text-align: center;
+      margin: 20px auto
+    }
+
+    main>p>img {
+      width: 72%;
+      max-width: 760px;
+      height: auto;
+      display: inline-block
+    }
+
+    @media(max-width:540px) {
+      main>p>img {
+        width: 100%
+      }
+    }
+
+    .language-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .language-bar .language-label {
+      color: var(--muted)
+    }
+
+    .language-bar .language-chip {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      color: var(--text);
+      background: var(--nav);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-weight: 500
+    }
+
+    .grid>.card {
+      display: flex;
+      flex-direction: column
+    }
+
+    .grid>.card>h3 {
+      min-height: 3.3em
+    }
+
+    .grid>.card>.media {
+      flex-shrink: 0
+    }
+
+    .grid>.card>.prompt {
+      flex: 1 0 auto;
+      max-height: 140px;
+      overflow-y: auto;
+      overflow-x: hidden
+    }
+
+    .grid>.card>.lyrics {
+      height: 140px;
+      flex-shrink: 0;
+      margin-bottom: 0
+    }
+
+    main>p.official-website {
+      text-indent: 0
+    }
+
+    .feature {
+      margin: 8px 0 12px;
+      padding: 4px 14px;
+      font-weight: 600
+    }
+
+    .feature p {
+      margin: 0
+    }
+
+    main>ul {
+      padding-left: 22px;
+      margin: 8px 0 20px
+    }
+
+    main>ul li {
+      margin: 4px 0
+    }
+
+    main>ul li strong {
+      color: var(--link)
+    }
+
+    main>h3 {
+      margin-top: 22px
+    }
+
+    .brand-slogan+h2 {
+      margin-top: 0
+    }
+
+    .language-bar+h2 {
+      margin-top: 12px;
+      border-top: 1px solid var(--divider);
+      padding-top: 12px
+    }
+
+    .language-chip {
+      text-decoration: none
+    }
+
+    .language-chip[aria-current="page"] {
+      border-color: var(--accent);
+      color: var(--link)
+    }
+
+    .feature {
+      font-weight: 400
+    }
+
+    .language-bar .language-chip {
+      justify-content: center;
+      height: 30px;
+      border-radius: 5px;
+      padding: 0 14px;
+      font-weight: 400;
+      background: var(--chip);
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 20px
+    }
+
+    .language-bar .language-chip[aria-current="page"] {
+      background: var(--active);
+      border-color: var(--accent);
+      color: var(--link)
+    }
+
+    .language-bar .language-chip:hover {
+      border-color: var(--accent)
+    }
+
+    .language-bar .language-chip:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px
+    }
+
+    /* Unified prompt and lyrics scrollbars */
+    .prompt,
+    .lyrics {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll) transparent
+    }
+
+    .prompt:hover,
+    .lyrics:hover {
+      scrollbar-color: var(--accent) transparent
+    }
+
+    .prompt::-webkit-scrollbar,
+    .lyrics::-webkit-scrollbar {
+      width: 5px;
+      height: 5px
+    }
+
+    .prompt::-webkit-scrollbar-track,
+    .lyrics::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    .prompt::-webkit-scrollbar-thumb,
+    .lyrics::-webkit-scrollbar-thumb {
+      background: var(--scroll);
+      border-radius: 999px
+    }
+
+    .prompt::-webkit-scrollbar-thumb:hover,
+    .lyrics::-webkit-scrollbar-thumb:hover {
+      background: var(--accent)
+    }
+
+    .prompt::-webkit-scrollbar-corner,
+    .lyrics::-webkit-scrollbar-corner {
+      background: transparent
+    }
+
+    @supports selector(::-webkit-scrollbar) {
+
+      .prompt,
+      .lyrics,
+      .prompt:hover,
+      .lyrics:hover {
+        scrollbar-width: auto;
+        scrollbar-color: auto
+      }
+    }
+
+    html {
+      background: var(--page);
+      color: var(--text)
+    }
+
+    /* Fetch original assets only after an explicit click. */
+    .thumbnail-link {
+      position: relative;
+      display: block;
+      width: 100%;
+      text-decoration: none
+    }
+
+    .media .thumbnail-link {
+      aspect-ratio: 16/10;
+      background: var(--inset);
+      border-radius: 8px;
+      overflow: hidden
+    }
+
+    .media .thumbnail-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      aspect-ratio: auto
+    }
+
+    .thumbnail-link img[hidden],
+    .media-launch img[hidden] {
+      display: none
+    }
+
+    .thumbnail-link .thumbnail-label {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 7px 10px;
+      background: rgba(0, 0, 0, .62);
+      color: #fff;
+      font-size: 12px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity .15s
+    }
+
+    .thumbnail-link:hover .thumbnail-label,
+    .thumbnail-link:focus-visible .thumbnail-label,
+    .thumbnail-link.missing .thumbnail-label {
+      opacity: 1
+    }
+
+    .thumbnail-link.missing {
+      min-height: 100px;
+      background: var(--inset);
+      border-radius: 8px
+    }
+
+    .media-launch {
+      position: relative;
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--inset);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      overflow: hidden;
+      min-height: 44px;
+      padding: 8px
+    }
+
+    .media-launch.video-launch {
+      padding: 0;
+      aspect-ratio: 16/9
+    }
+
+    .media-launch.video-launch img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      aspect-ratio: auto
+    }
+
+    .media-launch .launch-caption {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600
+    }
+
+    .video-launch .launch-caption {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .68);
+      color: #fff;
+      font-size: 19px
+    }
+
+    .media-launch:hover {
+      border-color: var(--accent)
+    }
+
+    .media-launch:focus-visible,
+    .thumbnail-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    .media .media-player {
+      display: block;
+      width: 100%;
+      min-width: 0
+    }
+
+    .media-load-error {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      font-size: 13px;
+      text-align: center;
+      color: var(--muted)
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Goorce — 一站式 AI 多模态内容创作平台</h1>
+    <div class="language-bar" translate="no" aria-label="语言"><span class="language-label">🗣️ 语言</span><a
+        class="language-chip" lang="en" href="./index.html">English</a><a class="language-chip" lang="zh-CN"
+        href="./index.zh-CN.html" aria-current="page">简体中文</a></div>
+
+
+    <h2>📖 平台简介</h2>
+    <p class="official-website">🌐 官方网站：<a href="https://goorce.com">https://goorce.com</a></p>
+    <p>Goorce 是面向全球创作者的一站式 AI 多模态内容创作平台。从一张图片、一段影像到一首音乐，让灵感突破媒介的边界。无论是个人创作、品牌营销还是商业内容制作，都能在同一个创作空间中探索更多可能。</p>
+    <p><img src="images/creation.png" alt="Goorce AI 创作工作台" loading="lazy" decoding="async" /></p>
+    <h2>✨ 核心创作能力</h2>
+    <h3>🎨 图像创作</h3>
+    <blockquote class="feature">
+      <p><span translate="no">Goorce Image Real、Goorce Image Design</span></p>
+    </blockquote>
+    <ul class="support">
+      <li>让想象跃然眼前。无论是通过文字描绘创意、以图片激发新的灵感，还是融合多张参考图，都能自由探索从真实摄影到艺术设计的无限可能，为品牌营销、商业广告、电商设计与艺术创作赋予全新的视觉表现力。</li>
+    </ul>
+    <h3>🎬 视频创作</h3>
+    <blockquote class="feature">
+      <p><span translate="no">Goorce Video Fast、Goorce Video Pro</span></p>
+    </blockquote>
+    <ul class="support">
+      <li>让每一个创意都成为生动的影像。从文字构思到静态图片，再到多张参考图的创意演绎，轻松开启属于自己的视觉叙事，为短视频、品牌宣传、创意广告及影视内容带来更多精彩。</li>
+    </ul>
+    <h3>🎵 音乐创作</h3>
+    <blockquote class="feature">
+      <p><span translate="no">Goorce Audio 2.0</span></p>
+    </blockquote>
+    <ul class="support">
+      <li>让灵感拥有自己的声音。无论是细腻动人的纯音乐，还是富有感染力的原创歌曲，都可以自由探索不同的音乐风格、情绪与时长，为个人音乐创作、影视配乐、短视频及商业内容打造独特的听觉体验。</li>
+    </ul>
+    <h2>🖼️ 作品展示</h2>
+    <nav><a href="#images">图像创作</a><a href="#videos">视频创作</a><a href="#songs">歌曲创作</a><a href="#instrumentals">纯音乐创作</a>
+    </nav>
+    <section id="images">
+      <h2>🎨 图像创作 <small>12 个作品</small></h2>
+      <div class="grid">
+        <article class="card">
+          <h3>01 · 写实摄影｜《雨夜霓虹》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7091.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7091.jpg" alt="01 · 写实摄影｜《雨夜霓虹》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A young Asian woman in a long black trench
+            coat stands on a bustling city street after rain, her damp hair falling naturally, with a calm, determined
+            expression. Neon lights reflect vividly in puddles, fine raindrops are visible in backlight, and pedestrians
+            and vehicles blur naturally in the background. 85mm portrait lens, shallow depth of field, realistic skin
+            texture, delicate facial details, natural lighting transitions, cinematic teal-and-orange grading, high
+            dynamic range, international fashion magazine cover photography, ultra-photorealistic, premium finish, no
+            text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>02 · 日系动漫｜《云端列车》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7092.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7092.jpg" alt="02 · 日系动漫｜《云端列车》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A girl with a brown travel backpack sits by
+            the window of a vintage train traveling through a sea of clouds. A gentle breeze moves her long hair and
+            white curtains. Outside are a golden sunset, layered clouds, floating islands and a dreamlike city in the
+            distance. Warm sunlight falls on the wooden table, and an orange cat rests quietly beside her. Japanese
+            animated film style, delicate hand-drawn lines, luminous colors, rich environmental details, beautiful
+            lighting, romantic and comforting atmosphere, cinematic storytelling composition, high-quality anime
+            illustration, no text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>03 · 东方古装｜《雪落长安》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7093.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7093.jpg" alt="03 · 东方古装｜《雪落长安》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">In Chang&#x27;an during the height of the
+            Tang dynasty, snow falls heavily. A woman in embroidered vermilion hanfu and a white fox-fur cloak stands
+            alone in a palace corridor holding an exquisite oil-paper umbrella. Layered Chinese palaces, red walls,
+            golden eaves and warm lanterns stretch into the distance as snowflakes settle on her shoulders. Refined
+            natural facial features, intricate garment patterns, realistic silk textures, classical Eastern aesthetics,
+            red-and-white contrast, cinematic composition, soft natural light, historical film poster quality, no text,
+            no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>04 · 科幻未来｜《星际文明》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7094.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7094.jpg" alt="04 · 科幻未来｜《星际文明》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">In 2186, humanity has established a
+            magnificent futuristic metropolis on a distant alien planet. A gigantic ring-shaped space station floats
+            above the city, towering silver-white buildings extend to the horizon, and countless aircraft navigate a
+            three-dimensional transportation network. In the foreground, an interstellar explorer wearing advanced
+            mechanical armor stands on an observation platform overlooking the city. Two enormous planets are clearly
+            visible in the sky. Hard science-fiction concept art, expansive worldbuilding, intricate mechanical
+            structures, realistic metal materials, blue-purple technological lighting, volumetric light, ultra-wide
+            cinematic composition, epic visual impact, no text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>05 · 恐怖｜《迷雾古堡》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7095.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7095.jpg" alt="05 · 恐怖｜《迷雾古堡》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">At midnight, an abandoned Gothic castle
+            lies hidden in a dark forest shrouded in thick fog. Twisted dead trees, a weathered iron gate, wet
+            flagstones and flickering candlelight create an unsettling atmosphere. A faint red glow emanates from an
+            upper-floor window, with a blurred silhouette barely visible behind the curtain. Cool gray and dark green
+            palette, low-light photography, dense volumetric fog, detailed architectural textures, strong chiaroscuro,
+            psychological horror film aesthetics, mysterious and oppressive atmosphere, no gore, no text, no watermark.
+          </div>
+        </article>
+        <article class="card">
+          <h3>06 · 悬疑推理｜《消失的档案》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7096.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7096.jpg" alt="06 · 悬疑推理｜《消失的档案》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A 1940s-style private detective&#x27;s
+            office during a late-night rainstorm. Venetian blinds cast intersecting shadows as a detective in a dark
+            suit sits at an old wooden desk studying a mysterious photograph. File envelopes, a pocket watch, old maps
+            and a lit desk lamp are scattered across the desk. The background wall is covered with interconnected
+            photographs and red clues. Classic film noir aesthetics, low-key lighting, vintage film grain, restrained
+            sepia palette, intricate scene details, strong storytelling and suspense, no text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>07 · 奇幻魔法｜《天空之城》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7097.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7097.jpg" alt="07 · 奇幻魔法｜《天空之城》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A sky kingdom built from white marble,
+            golden spires and enormous magical crystals floats above a sea of clouds. Spectacular waterfalls cascade
+            from floating islands, and a silver-white dragon circles above the castle. In the foreground, a wizard in
+            blue-and-gold robes holds a staff radiating starlight. Distant mountains merge with golden dawn light. Epic
+            fantasy concept art, intricate architectural carvings, dreamlike particles, grand spatial depth, cinematic
+            volumetric lighting, rich harmonious colors, no text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>08 · 3D 卡通｜《星球探险家》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7098.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7098.jpg" alt="08 · 3D 卡通｜《星球探险家》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">An adorable original rounded astronaut
+            robot with a white ceramic shell, orange accents and a transparent spherical helmet explores a colorful
+            miniature planet. Giant mushrooms, glowing plants and translucent crystals grow across its surface,
+            accompanied by a cute robotic pet. High-quality 3D animated film style, refined rounded shapes, soft
+            materials, detailed ambient occlusion, global illumination, soft shadows, fresh bright colors, playful
+            imagination, no text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>09 · 自然风光｜《极光之境》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7099.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7099.jpg" alt="09 · 自然风光｜《极光之境》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">An Icelandic polar night with magnificent
+            green and purple auroras spanning the starry sky. Snow-covered mountains reflect in a mirror-still glacial
+            lake, with transparent ice and lightly snow-covered black volcanic rocks in the foreground. The Milky Way is
+            faintly visible in the distance. Pure, vast and tranquil scenery, professional landscape photography,
+            ultra-wide-angle lens, realistic natural colors, long-exposure effect, fine ice and snow textures, high
+            dynamic range, exceptional clarity, National Geographic documentary-level visual quality, no people, no
+            text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>10 · 商业广告｜《高端香水》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7100.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7100.jpg" alt="10 · 商业广告｜《高端香水》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A minimalist luxury amber perfume bottle
+            floats above a black mirrored surface. Its transparent glass features exquisite faceted cuts, and the metal
+            cap reflects soft golden light. Crystal-clear droplets, ribbons of amber liquid and a few dark petals float
+            around it against a black-to-deep-brown gradient background. High-end luxury commercial photography, precise
+            lighting, realistic glass refraction, refined metallic textures, clean yet dynamic composition, cinematic
+            product close-up, premium brand advertising aesthetics, no branding, no text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>11 · 建筑设计｜《未来艺术馆》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7101.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7101.jpg" alt="11 · 建筑设计｜《未来艺术馆》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A modern art museum on the coast, built
+            from flowing white curves, expansive floor-to-ceiling glass and cantilevered structures, resembling a fusion
+            of waves and seashells. A spacious public plaza and reflecting pool create elegant reflections, with a few
+            visitors providing realistic scale. Sunset light filters through the curved architecture. Modern minimalist
+            architecture, parametric design, high-quality architectural visualization, realistic concrete and glass
+            materials, professional architectural photography composition, no text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>12 · 国风艺术｜《山河入梦》</h3>
+          <div class="media"><a class="thumbnail-link" href="demos/image/Goorce_Image_7102.png" target="_blank"
+              rel="noopener" aria-label="查看原图"><img loading="lazy" decoding="async"
+                src="demos/image/covers/Goorce_Image_7102.jpg" alt="12 · 国风艺术｜《山河入梦》"
+                onerror="this.hidden=true;this.parentElement.classList.add('missing')"><span
+                class="thumbnail-label">查看原图</span></a></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A majestic traditional Chinese blue-green
+            landscape painting. Layered mountains emerge through clouds and mist, with ancient pines, waterfalls,
+            pavilions, winding rivers and a distant solitary boat forming a complete Eastern landscape. Combine
+            traditional meticulous gongbi painting and ink-wash techniques, blending azurite blue, malachite green and
+            pale gold. Delicate mineral pigment textures, rice paper texture, interplay of solid and empty space,
+            generous negative space, elegant tranquility, collectible classical Eastern art quality, no inscriptions, no
+            seals, no watermark.</div>
+        </article>
+      </div>
+    </section>
+    <section id="videos">
+      <h2>🎬 视频创作 <small>12 个作品</small></h2>
+      <div class="grid">
+        <article class="card">
+          <h3>01 · 微缩世界｜《微观咖啡工厂》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32410.mp4" data-poster="demos/video/covers/Goorce_Video_32410.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32410.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A miniature coffee factory built around an
+            enormous coffee cup, with dozens of tiny workers in uniforms busily operating equipment. Miniature cranes
+            lift giant coffee beans, conveyor belts feed them into grinders, workers climb ladders to the cup rim and
+            operate machinery to slowly pour rich coffee into it, while another team creates intricate latte art with
+            miniature tools. Macro tilt-shift photography, slowly push in from the factory entrance to above the cup.
+            Natural coordinated character movements, continuously operating machinery, gently rising steam, warm
+            lighting, exquisite miniature model textures, playful and imaginative, no subtitles, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>02 · 动漫｜《夏日海岸》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32411.mp4" data-poster="demos/video/covers/Goorce_Video_32411.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32411.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Japanese animated film style: a girl in a
+            white shirt cycles along a summer coastal road, with a blue ocean and white clouds stretching into the
+            distance. Sea breezes move her long hair and skirt. Smooth side tracking shot, then slowly pull back to
+            reveal the expansive coastline, green grass and distant lighthouse. Waves gently strike rocks, seagulls fly
+            overhead and sunlight sparkles on the sea. Fresh bright colors, delicate hand-drawn animation textures,
+            romantic and comforting atmosphere, natural continuous movement, no subtitles, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>03 · 解压视频｜《水晶水果》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32412.mp4" data-poster="demos/video/covers/Goorce_Video_32412.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32412.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Ultra-realistic ASMR relaxation video: a
+            strawberry made of transparent colored crystal rests on a dark wooden cutting board, with intricate internal
+            crystal textures and tiny bubbles. A sharp stainless-steel kitchen knife slowly slices through it, the
+            crystal separating naturally along the blade as tiny transparent fragments scatter gently. Cut surfaces
+            display brilliant refraction and rainbow highlights. Fixed extreme macro camera, show the entire continuous
+            slicing process, realistic physical feedback, delicate materials, soft studio lighting, exceptionally clear
+            microscopic details, soothing visual rhythm, 4K commercial photography quality, no subtitles, no watermark.
+          </div>
+        </article>
+        <article class="card">
+          <h3>04 · 创意广告｜《巨型香水降临巴黎》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32413.mp4" data-poster="demos/video/covers/Goorce_Video_32413.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32413.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">On a real Paris street, a gigantic luxury
+            perfume bottle tens of meters tall suddenly appears in a city square. Its transparent glass reflects
+            surrounding buildings and sky, and its metal cap gleams in sunlight. The bottle slowly opens, releasing
+            flowing rose-gold silk-like fragrance particles and rose petals that elegantly surround nearby buildings.
+            Pedestrians and vehicles pass naturally, with some people looking up in surprise. Live-action street
+            perspective, slowly push upward from a low ground-level angle to emphasize the scale contrast. High-end FOOH
+            outdoor advertising, realistic CGI integrated with real surroundings, accurate environmental reflections,
+            realistic contact shadows, luxury commercial aesthetics, no brand text, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>05 · 恐怖｜《午夜走廊》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32414.mp4" data-poster="demos/video/covers/Goorce_Video_32414.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32414.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">At midnight, a dim abandoned hospital
+            corridor with irregularly flickering fluorescent lights, weathered walls and puddles reflecting faint light.
+            Slowly move forward in first-person perspective. A door at the end opens by itself, curtains move in a cold
+            breeze, and a blurred dark shadow briefly crosses a distant wall. Cool green and gray-blue palette,
+            low-light cinematic photography, intense suspense, realistic environmental motion, restrained psychological
+            horror, no gore, no subtitles, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>06 · 时尚大片｜《四季幻装》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32415.mp4" data-poster="demos/video/covers/Goorce_Video_32415.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32415.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A sophisticated young fashion model
+            confidently walks toward the camera on a dreamlike runway. As she continues walking, the surroundings
+            transition from a spring cherry blossom garden to a blue summer coast, a golden autumn forest and a pristine
+            winter snowscape. Her outfits change seamlessly through flowing fabrics and petal particles: a light spring
+            gown, luxury summer resort wear, a fashionable autumn trench coat and an opulent long winter coat. Maintain
+            consistent facial features, body shape, hairstyle and gait. Stable backward camera movement with the model
+            centered, luxury fashion campaign style, realistic fabrics, refined makeup, cinematic lighting, silky
+            continuous transitions, no subtitles, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>07 · 奇幻史诗｜《巨龙苏醒》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32416.mp4" data-poster="demos/video/covers/Goorce_Video_32416.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32416.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">On a massive snow-covered mountain peak
+            surrounded by clouds, a sleeping silver-white dragon slowly opens its golden eyes, raises its head and
+            spreads enormous ice-crystal-covered wings. As it takes flight, air currents sweep up snow, clouds billow to
+            either side and golden dawn light pierces the cloud sea. Pull back from a close-up of the dragon&#x27;s eye,
+            then follow it flying over mountains to reveal a magnificent fantasy world. Epic fantasy film quality,
+            detailed scales, realistic wing movement, grand spatial depth, cinematic volumetric lighting, no subtitles,
+            no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>08 · 自然纪录片｜《生命之舞》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32417.mp4" data-poster="demos/video/covers/Goorce_Video_32417.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32417.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">In a tropical rainforest at dawn, a
+            brilliantly colored blue butterfly rests on a green leaf covered in dew, slowly unfolding its wings as
+            droplets refract golden sunlight. Slowly push in with macro photography, then follow the butterfly as it
+            takes flight through sunlit flowers and dense vegetation. Background leaves sway gently in the breeze and
+            tiny particles float in shafts of light. High-quality nature documentary style, realistic insect anatomy and
+            movement, delicate macro details, natural colors, soft depth of field, no subtitles, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>09 · 赛博朋克｜《未来都市追逐》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32418.mp4" data-poster="demos/video/covers/Goorce_Video_32418.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32418.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">In a futuristic cyberpunk metropolis during
+            a late-night downpour, a futuristic black hover motorcycle races through neon-lit streets. The rider wears a
+            black technological combat suit and glowing helmet, while the motorcycle leaves a blue-purple energy trail.
+            High-speed low-angle tracking from behind, following the motorcycle through elevated roads, holographic
+            billboards and narrow alleys. Rain is swept up by the airflow, and wet roads reflect vivid neon lights. The
+            camera then moves smoothly alongside the vehicle, showing the rider and rapidly moving city background. Hard
+            cyberpunk film style, realistic motion blur, dynamic rain, rich environmental details, intense sense of
+            speed, fluid continuous camera movement, no subtitles, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>10 · 高燃机甲变身｜《钢铁觉醒》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32419.mp4" data-poster="demos/video/covers/Goorce_Video_32419.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32419.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">A futuristic warrior in a black
+            technological bodysuit stands in the center of a spacious high-tech laboratory as a blue circular energy
+            pattern lights up beneath their feet. Numerous precision metal armor components fly from a mechanical
+            platform behind them and assemble sequentially around the body. Leg armor, chest plate, shoulder armor and
+            arm armor lock into place, with internal gears, hydraulics and mechanical joints operating naturally.
+            Finally, the helmet closes and the eyes glow blue. Continuous orbiting camera movement reveals the complete
+            transformation into heavy futuristic armor. Maintain consistent character appearance and armor structure,
+            realistic mechanical connections, detailed metal textures, blue energy particles, cinematic industrial
+            science-fiction aesthetics, exhilarating impact, no subtitles, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>11 · 3D 动画｜《机器人与蝴蝶》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32420.mp4" data-poster="demos/video/covers/Goorce_Video_32420.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32420.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">An adorable original rounded white robot
+            sits in a flower-filled meadow. A blue butterfly slowly approaches and lands on its mechanical finger. The
+            robot tilts its head curiously, its eyes glowing softly blue, then happily waves its other hand as the
+            butterfly flies into the sky. Slowly pull back from a close-up of the robot&#x27;s face to reveal a sunny
+            fairy-tale world. High-quality 3D animated film style, soft materials, natural character movement,
+            expressive features, warm comforting colors, global illumination, no subtitles, no watermark.</div>
+        </article>
+        <article class="card">
+          <h3>12 · 萌宠拟人｜《猫咪大厨》</h3>
+          <div class="media"><button type="button" class="media-launch video-launch" data-kind="video"
+              data-src="demos/video/Goorce_Video_32421.mp4" data-poster="demos/video/covers/Goorce_Video_32421.webp"
+              data-error="加载失败，点击重试" aria-label="播放视频"><img loading="lazy" decoding="async"
+                src="demos/video/covers/Goorce_Video_32421.webp" alt="" onerror="this.hidden=true"><span
+                class="launch-caption"><span aria-hidden="true">▶</span></span></button></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">An adorable plump orange cat wearing a
+            white chef&#x27;s uniform and tiny chef&#x27;s hat prepares food at a cozy home kitchen counter. It
+            skillfully holds a wooden spatula with both front paws, gently flips a golden pancake in a frying pan, then
+            tosses it into the air and catches it accurately. It looks proudly adorable, its ears twitch gently and tail
+            sways naturally. Finally, it plates the pancake and happily looks at the camera. Slowly push in from a
+            medium kitchen shot to a close-up of the cat&#x27;s face. Realistic soft fur, anthropomorphic yet natural
+            continuous movement, warm sunlight, exquisite food details, lighthearted humorous short-video style, no
+            subtitles, no watermark.</div>
+        </article>
+      </div>
+    </section>
+    <section id="songs">
+      <h2>🎤 歌曲创作 <small>6 个作品</small></h2>
+      <div class="grid">
+        <article class="card">
+          <h3>01 · 流行音乐｜《追光的人》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7105.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a modern Mandarin pop song about
+            pursuing dreams, moving forward courageously and finding one&#x27;s own light. Use a clear, bright,
+            expressive young female vocal. Begin with piano and acoustic guitar, gradually adding electronic
+            synthesizers, bass and pop drums. Gentle, delicate verses, an emotionally building pre-chorus, and an
+            expansive, catchy, memorable chorus. Restrain the emotion in the bridge, then add rich harmonies to the
+            final chorus. Positive, warm and hopeful, modern commercial pop production, clear vocals, refined mixing,
+            complete song structure, 108 BPM.</div>
+          <h4>原创歌词</h4>
+          <pre class="lyrics" tabindex="0" translate="no">[Verse 1]
+清晨的风吹过旧车站
+背包里装着未完成的答案
+走过无人喝彩的夜晚
+我把每次跌倒写成勇敢
+[Pre-Chorus]
+哪怕前方还有千重山
+心里的火从未被吹散
+[Chorus]
+我是追光的人 奔向新的清晨
+让每一道伤痕 开出梦想的根
+就算世界无声 我也放声歌唱
+把渺小的愿望 变成自己的光
+[Verse 2]
+曾经的雨淋湿了衣衫
+如今的我不再害怕转弯
+每一步都算数 不必追赶
+属于我的天空正在舒展
+[Bridge]
+当星星落在我的肩上
+我终于懂得光来自心房
+[Chorus]
+我是追光的人 奔向新的清晨
+让每一道伤痕 开出梦想的根
+就算世界无声 我也放声歌唱
+把渺小的愿望 变成自己的光
+[Outro]
+迎着风 继续走
+我的光 不会停留</pre>
+        </article>
+        <article class="card">
+          <h3>02 · 说唱｜《城市脉搏》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7106.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a modern Mandarin hip-hop rap song
+            about urban life, personal growth, independent thinking and overcoming personal limits. Powerful male rap
+            vocals with natural flow, multisyllabic rhymes and rhythmic variation. Heavy 808 bass, clean punchy drums,
+            rapid hi-hats, vintage sample textures and a low piano melody. Verses emphasize rap technique and
+            storytelling, while the chorus features memorable melodic rap. Confident, determined and full of urban
+            groove, professional studio production, rich low end, clear vocals, 92 BPM.</div>
+          <h4>原创歌词</h4>
+          <pre class="lyrics" tabindex="0" translate="no">[Verse 1]
+六点的街口 地铁吞下人潮
+便利店的灯 照着昨夜的疲劳
+他们谈论成功 像在计算分秒
+我把生活写进鼓点 不让梦想迟到
+鞋底沾着灰 心里还有坐标
+不靠谁的掌声 给自己定目标
+现实有时很吵 我把杂音调小
+每个平凡日子 都能写成新的曲调
+[Chorus]
+听 城市的脉搏 跟着我的节奏
+走 不必向谁证明我该往哪走
+灯火在背后 明天在我手中
+一步一个脚印 让沉默也有回声
+[Verse 2]
+高楼遮住天空 遮不住我的视线
+账单堆在桌上 梦想仍然兑现
+失败不是句号 只是换个韵脚
+把压力变成动力 把弯路变成路标
+不复制别人的人生 不贩卖焦虑
+用自己的速度 写自己的旋律
+从地下通道走到清晨的街区
+每一次呼吸 都是新的序曲
+[Bridge]
+不需要完美的剧本
+只需要真实的灵魂
+[Chorus]
+听 城市的脉搏 跟着我的节奏
+走 不必向谁证明我该往哪走
+灯火在背后 明天在我手中
+一步一个脚印 让沉默也有回声
+[Outro]
+城市未眠 我的故事未完</pre>
+        </article>
+        <article class="card">
+          <h3>03 · 节奏布鲁斯｜《凌晨三点》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7107.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a modern urban R&amp;B song about
+            late-night longing, emotional memories and unspoken tenderness. Warm, delicate, slightly breathy male vocals
+            with natural runs, transitions between chest voice and falsetto, and expressive delivery. Electric piano,
+            soft synthesizers, deep bass, light drums and clean electric guitar, with rich seventh and ninth chords
+            creating a relaxed groove. Add layered vocal harmonies to the chorus. Romantic, laid-back and slightly
+            melancholic, refined modern R&amp;B production, 78 BPM.</div>
+          <h4>原创歌词</h4>
+          <pre class="lyrics" tabindex="0" translate="no">[Verse 1]
+凌晨三点 窗外的雨没停
+咖啡凉了 房间只剩回音
+手机屏幕 停在你的姓名
+打好的问候 又被我删去
+[Pre-Chorus]
+我们之间 那些未说的话
+像唱片转过 无人的盛夏
+[Chorus]
+凌晨三点 我还想念你
+让月光替我轻轻靠近
+如果回忆有一种声音
+一定是你说晚安的语气
+凌晨三点 我学着放弃
+却在梦里又与你相遇
+[Verse 2]
+旧沙发上 还留着你的书
+那页折角 是没走完的路
+我把窗帘拉开一点弧度
+等天亮以后 学会不孤独
+[Bridge]
+不必回答 不必再回来
+有些温柔 适合留在从前
+[Chorus]
+凌晨三点 我还想念你
+让月光替我轻轻靠近
+如果回忆有一种声音
+一定是你说晚安的语气
+凌晨三点 我学着放弃
+让明天慢慢带走过去
+[Outro]
+雨停了 天亮了
+我也该睡了</pre>
+        </article>
+        <article class="card">
+          <h3>04 · 摇滚｜《不向世界低头》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7108.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a powerful modern Mandarin rock song
+            about facing setbacks, breaking free from constraints and staying true to oneself. Gritty, explosive male
+            lead vocals, distorted electric guitars, powerful bass, realistic rock drums and dynamic guitar riffs. Tight
+            rhythmic verses, a pre-chorus that builds tension, and an expansive, passionate chorus with group harmonies.
+            Include an expressive electric guitar solo in the middle. Energetic, free and determined, with
+            live-performance energy, professional rock production, 145 BPM.</div>
+          <h4>原创歌词</h4>
+          <pre class="lyrics" tabindex="0" translate="no">[Verse 1]
+铁灰色的天空压在肩头
+多少次碰壁 多少次独走
+他们说把锋芒藏在身后
+可我偏要迎着风怒吼
+[Pre-Chorus]
+把沉默撕开 把恐惧放手
+让心跳成为自由的前奏
+[Chorus]
+我不向世界低头
+哪怕逆风撕裂衣袖
+用尽全力握紧双手
+让梦想冲破所有关口
+我不向世界低头
+燃烧直到黎明以后
+就算只剩一个理由
+也要走到路的尽头
+[Verse 2]
+昨日的裂痕刻在胸口
+不是失败 是战斗的节奏
+没有谁能替我选择以后
+我要亲手把命运重奏
+[Bridge]
+让鼓声响起 让吉他咆哮
+这一刻 我不再逃跑
+[Chorus]
+我不向世界低头
+哪怕逆风撕裂衣袖
+用尽全力握紧双手
+让梦想冲破所有关口
+我不向世界低头
+燃烧直到黎明以后
+就算只剩一个理由
+也要走到路的尽头
+[Outro]
+迎着风 永不低头</pre>
+        </article>
+        <article class="card">
+          <h3>05 · 国风音乐｜《一梦山河》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7109.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a Mandarin Chinese-style song with
+            classical Eastern aesthetics, exploring mountains and rivers, the passage of time, longing for old friends
+            and emotions that transcend time. Clear, ethereal female vocals with classical character, blending guzheng,
+            pipa, bamboo flute, erhu, Chinese drums and modern orchestration. Open with bamboo flute and guzheng to
+            evoke a distant atmosphere. Delicate flowing verses, a grand emotionally expressive chorus, and a
+            traditional instrumental solo in the middle. Classical, beautiful, poetic and expansive, combining Eastern
+            pentatonic scales with modern music production, 76 BPM.</div>
+          <h4>原创歌词</h4>
+          <pre class="lyrics" tabindex="0" translate="no">[Verse 1]
+一叶扁舟过江南
+烟雨轻落旧青衫
+檐下风铃摇往事
+故人一别几重山
+[Pre-Chorus]
+折柳寄书无处问
+半窗明月照归人
+[Chorus]
+一梦山河 万里云烟
+谁将相思写入流年
+长风吹过 故城灯火
+愿与你再看春色满川
+一梦山河 千载之间
+一曲清歌未改容颜
+纵然岁月 隔断归途
+心中仍有那年桃花开遍
+[Verse 2]
+青石小巷苔痕浅
+纸伞撑开旧时天
+远寺钟声随水去
+一笺墨色尚未干
+[Bridge]
+若得浮生半日闲
+愿同君醉在山水间
+[Chorus]
+一梦山河 万里云烟
+谁将相思写入流年
+长风吹过 故城灯火
+愿与你再看春色满川
+一梦山河 千载之间
+一曲清歌未改容颜
+纵然岁月 隔断归途
+心中仍有那年桃花开遍
+[Outro]
+山河无恙 月照归船</pre>
+        </article>
+        <article class="card">
+          <h3>06 · 灵魂乐｜《Hold On to Hope》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7110.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a warm, powerful English-language
+            soul song about rediscovering hope and courage after difficult times. Rich, emotionally expressive female
+            lead vocals with natural runs, delicate breath control and gradually increasing vocal power. Vintage
+            electric piano, warm organ, realistic drums, grooving bass and soft brass. Add layered soul backing
+            harmonies to the chorus. Warm analog recording character, sincere emotion, rich layers and a moving climax,
+            72 BPM.</div>
+          <h4>原创歌词</h4>
+          <pre class="lyrics" tabindex="0" translate="no">[Verse 1]
+I carried winter in my hands
+And watched my castles turn to sand
+The road was long, the room was cold
+I thought my story had been told
+[Pre-Chorus]
+But underneath the quiet rain
+A little heartbeat called my name
+[Chorus]
+Hold on to hope, let it carry you home
+Even when you feel you&#x27;re walking alone
+There&#x27;s a new morning beyond what you know
+Open your heart and let the light grow
+Hold on to hope, hold on to love
+You are more than what you&#x27;re dreaming of
+[Verse 2]
+I found a garden through the cracks
+And left the weight upon my back
+Each little kindness helped me see
+The world still had a place for me
+[Bridge]
+Let the tears fall, let the river run
+Every ending meets a rising sun
+I can breathe, I can stand
+I can start with empty hands
+[Chorus]
+Hold on to hope, let it carry you home
+Even when you feel you&#x27;re walking alone
+There&#x27;s a new morning beyond what you know
+Open your heart and let the light grow
+Hold on to hope, hold on to love
+You are more than what you&#x27;re dreaming of
+[Outro]
+Hold on, the morning is near
+Hold on, there&#x27;s love waiting here</pre>
+        </article>
+      </div>
+    </section>
+    <section id="instrumentals">
+      <h2>🎵 纯音乐创作 <small>6 个作品</small></h2>
+      <div class="grid">
+        <article class="card">
+          <h3>07 · 古典音乐｜《月下独白》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7111.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create an elegant, delicate neoclassical
+            instrumental centered on solo piano, accompanied by violin, cello and soft chamber strings. Evoke solitude,
+            memories and introspection beneath a tranquil moonlit sky. Begin with a simple expressive piano melody,
+            gradually introduce strings to create subtle harmonic layers and emotional changes, build toward a gentle
+            emotional climax, then return to quiet solo piano. Realistic instrument timbres, natural dynamics, elegant
+            spatial reverb, tranquil, profound and comforting. No vocals, no lyrics, no chanting, no electronic drums,
+            60 BPM.</div>
+        </article>
+        <article class="card">
+          <h3>08 · 影视配乐｜《星辰远征》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7112.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a grand, powerful epic cinematic
+            score about humanity exploring the unknown universe, crossing the stars and beginning a new civilization.
+            Open with low strings, soft piano and distant ambient effects to establish a mysterious, expansive cosmic
+            atmosphere. Gradually introduce rapid string figures, French horns, brass, timpani and large cinematic
+            percussion to build emotion. The climax features a magnificent symphonic theme expressing courage, hope and
+            exploration, then closes slowly with distant strings. Cinematic orchestral production, wide soundstage, rich
+            dynamics, epic scale and emotional depth. No vocals, no lyrics, no chanting, 120 BPM.</div>
+        </article>
+        <article class="card">
+          <h3>09 · 电子舞曲｜《Beyond the Night》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7113.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a progressive house instrumental
+            with expansive synth chords, four-on-the-floor kick, bouncy bass, bright arpeggios and spacious effects.
+            Progress from a dreamy intro into a build-up, then deliver a drop with a memorable synth melody and full low
+            end. Introduce melodic variation in the second section and conclude naturally. Music festival atmosphere,
+            128 BPM. No vocals, no lyrics, no chanting.</div>
+        </article>
+        <article class="card">
+          <h3>10 · 爵士乐｜《Midnight Café》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7114.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a vintage jazz instrumental
+            featuring jazz piano, upright bass, brushed drums and soft saxophone. Use a natural swing groove and rich
+            seventh chords, alternating piano and saxophone improvisation to evoke the warm, romantic atmosphere of a
+            midnight café. Realistic instrument textures, 86 BPM. No vocals, no lyrics, no chanting.</div>
+        </article>
+        <article class="card">
+          <h3>11 · 低保真休闲音乐｜《午后微光》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7115.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create a warm, relaxed lo-fi hip-hop
+            instrumental with soft electric piano, jazz guitar, rounded bass, gentle drums and subtle vinyl noise.
+            Simple, enduring melodies and natural chord changes, suitable for studying, reading and afternoon
+            relaxation. Avoid abrupt sound effects, 75 BPM. No vocals, no lyrics, no chanting.</div>
+        </article>
+        <article class="card">
+          <h3>12 · 氛围音乐｜《深海之梦》</h3>
+          <div class="media"><div class="media-audio-shell" data-src="demos/audio/Goorce_Audio_7116.flac" data-error="加载失败，点击重试" role="group" aria-label="播放音频"><button class="audio-launch" type="button" aria-label="点击播放音频"><span class="audio-launch-icon" aria-hidden="true">▶</span><span class="audio-launch-text">点击播放音频</span></button></div></div>
+          <div class="prompt" translate="no" tabindex="0" aria-label="完整提示词">Create an immersive deep-sea ambient
+            instrumental with slowly evolving synth pads, ethereal bells, soft low frequencies and wave-like timbres
+            forming a wide soundstage. Sparse melodies, gradually unfolding layers, tranquil and mysterious mood, slowly
+            fading ending, suitable for meditation and relaxation. No prominent drum beats, approximately 50 BPM. No
+            vocals, no lyrics, no chanting.</div>
+        </article>
+      </div>
+    </section>
+    <h2>🗂️ 数字资产管理</h2>
+    <p>让每一次创作都成为下一次灵感的起点。Goorce 将作品与素材汇聚在同一个空间，让创意持续积累、自由复用。</p>
+    <p><img src="images/assets.png" alt="Goorce 数字资产管理" loading="lazy" decoding="async" /></p>
+    <ul>
+      <li>图片、视频、音乐与灵感素材，一站式收藏与管理。</li>
+      <li>自由整理作品与素材，打造井然有序的个人创作空间。</li>
+      <li>通过名称或创作提示词，快速找回心仪的作品。</li>
+      <li>随时预览、下载与复用作品，保护私人创作资产。</li>
+    </ul>
+    <h2>🔌 开发者生态</h2>
+    <p>让创意走出 Goorce，融入更多产品与服务。通过开放 API 与 SDK，为应用、网站和商业场景注入 AI 创作能力。</p>
+    <p>探索更多创作可能：</p>
+    <ul>
+      <li><strong>图像生成</strong>：将创意文字转化为视觉内容，自由选择画面比例与清晰度。</li>
+      <li><strong>视频生成</strong>：让文字与图片成为生动影像，相关开放能力以实际发布为准。</li>
+      <li><strong>音频生成</strong>：为内容与应用打造个性化纯音乐和歌曲。</li>
+    </ul>
+    <p>通过统一的接入方式，轻松连接创作与业务，让产品拥有更多内容创新的可能。</p>
+  </main>
+  <script>
+(function () {
+  // Audio is requested only after an explicit click on the rounded launcher.
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('.audio-launch');
+    if (button) {
+      var shell = button.closest('.media-audio-shell');
+      if (!shell || shell.dataset.loading === 'true' || shell.querySelector('audio')) return;
+      shell.dataset.loading = 'true';
+
+      var audio = document.createElement('audio');
+      audio.className = 'media-audio';
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.setAttribute('aria-label', button.getAttribute('aria-label') || 'Audio player');
+      audio.addEventListener('error', function () {
+        shell.dataset.loading = 'false';
+        var retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'audio-launch';
+        var icon = document.createElement('span');
+        icon.className = 'audio-launch-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = '↻';
+        var label = document.createElement('span');
+        label.className = 'audio-launch-text';
+        label.textContent = shell.dataset.error || '音频加载失败，点击重试';
+        retry.append(icon, label);
+        shell.replaceChildren(retry);
+      }, { once: true });
+
+      shell.replaceChildren(audio);
+      // Assigning src here, not at page load, triggers the first network request.
+      audio.src = shell.dataset.src;
+      audio.load();
+      var request = audio.play();
+      if (request && typeof request.catch === 'function') request.catch(function () {});
+      return;
+    }
+
+    // Preserve click-to-load behavior for video launch buttons.
+    var videoButton = event.target.closest && event.target.closest('.media-launch[data-src]');
+    if (!videoButton || videoButton.dataset.kind !== 'video') return;
+    var media = videoButton.closest('.media');
+    if (!media) return;
+    var player = document.createElement('video');
+    player.className = 'media-player';
+    player.controls = true;
+    player.preload = 'none';
+    player.playsInline = true;
+    player.setAttribute('playsinline', '');
+    if (videoButton.dataset.poster) player.poster = videoButton.dataset.poster;
+    player.setAttribute('aria-label', videoButton.getAttribute('aria-label') || '');
+    player.addEventListener('error', function () {
+      if (!player.isConnected) return;
+      var error = document.createElement('div');
+      error.className = 'media-load-error';
+      var message = document.createElement('span');
+      message.textContent = videoButton.dataset.error || '音频加载失败，点击重试';
+      error.append(message, videoButton);
+      media.replaceChildren(error);
+    }, { once: true });
+    media.replaceChildren(player);
+    player.src = videoButton.dataset.src;
+    var videoRequest = player.play();
+    if (videoRequest && typeof videoRequest.catch === 'function') videoRequest.catch(function () {});
+  });
+
+  // Keep only one audio/video item playing at a time.
+  document.addEventListener('play', function (event) {
+    var current = event.target;
+    if (!current.matches || !current.matches('audio,video')) return;
+    document.querySelectorAll('audio,video').forEach(function (player) {
+      if (player !== current) player.pause();
+    });
+  }, true);
+})();
+</script>
+</body>
+
+</html>
